@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Acquisition & Executive Recruitment Command</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* ==========================================================================
+           ROOT VARIABLES & RESET (Recruitment & Talent Brand Theme)
+           ========================================================================== */
+        :root {
+            --sidebar-bg: #111827;
+            --main-bg: #f9fafb;
+            --card-bg: #ffffff;
+            --text-dark: #1f2937;
+            --text-muted: #4b5563;
+            --brand-primary: #2563eb;    /* Deep Executive Blue */
+            --brand-accent: #8b5cf6;     /* Purple Talent Accent */
+            --border-color: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--main-bg);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ==========================================================================
+           MAIN LAYOUT CORES
+           ========================================================================== */
+        .dashboard-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* --- SIDEBAR PANEL REMODEL --- */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .sidebar-top {
+            width: 100%;
+        }
+
+        .brand {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .brand i {
+            font-size: 22px;
+            color: var(--brand-primary);
+        }
+
+        .brand span {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #fff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Sidebar Tabs */
+        .menu-list {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .menu-item i {
+            font-size: 16px;
+            width: 24px;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--brand-primary);
+        }
+
+        .badge {
+            background: var(--brand-primary);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: auto;
+            font-weight: 600;
+        }
+
+        .badge.accent {
+            background: var(--brand-accent);
+        }
+
+        /* --- SIDEBAR LEFT SIDE BOTTOM LOGOUT BOX --- */
+        .sidebar-logout-box {
+            padding: 20px 24px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-logout-box .logout-btn-full {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: #9ca3af;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            transition: color 0.2s ease;
+            padding: 5px 0;
+        }
+
+        .sidebar-logout-box .logout-btn-full i {
+            font-size: 16px;
+            width: 24px;
+        }
+
+        .sidebar-logout-box .logout-btn-full:hover {
+            color: #ef4444;
+        }
+
+        /* --- MAIN PANELS VIEW WINDOW --- */
+        .main-content {
+            flex-grow: 1;
+            height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* --- TOP BAR HEADER FLEXBOX CONTROLS --- */
+        .top-header {
+            background: var(--card-bg);
+            padding: 15px 40px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header-left-cluster {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .mobile-toggle {
+            display: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+
+        .search-wrapper {
+            position: relative;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            background: #f3f4f6;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .search-wrapper input:focus {
+            background: #fff;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* RIGHT SIDE PROFILE CONTAINER */
+        .header-user-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px;
+        }
+
+        .header-user-box .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+        }
+
+        .header-user-box .user-details h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .header-user-box .user-details p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Dynamic view wrapper section */
+        .content-body {
+            padding: 40px;
+            flex-grow: 1;
+        }
+
+        /* ==========================================================================
+           DYNAMIC MAIN CONTENT VIEWS
+           ========================================================================== */
+        .view-panel {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .view-panel.active-panel {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-heading {
+            margin-bottom: 30px;
+        }
+
+        .panel-heading h1 {
+            font-size: 26px;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .panel-heading p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* --- REUSABLE GRID METRIC CARDS --- */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .card-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-info h3 {
+            font-size: 26px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .card-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        /* --- VISUAL GRAPH CHART WRAPPERS --- */
+        .chart-box-container {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            width: 100%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .chart-box-container h3 {
+            margin-bottom: 20px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* --- DATA TABLES LAYOUT --- */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .table-header-bar {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-wrapper-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 600px;
+        }
+
+        th {
+            background: #f9fafb;
+            padding: 14px 24px;
+            color: var(--text-muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            color: #374151;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pill.active { background: #d1fae5; color: #065f46; }
+        .status-pill.pending { background: #fef3c7; color: #92400e; }
+        .status-pill.urgent { background: #fee2e2; color: #991b1b; }
+
+        .split-media-box {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .media-graphic {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            min-height: 280px;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .overlay-card-text {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0));
+            padding: 24px;
+            color: #fff;
+        }
+
+        .overlay-card-text h4 {
+            font-size: 16px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .overlay-card-text p {
+            font-size: 13px;
+            color: #d1d5db;
+        }
+
+        /* Backing cover layer to overlay mobile view sidebar dismiss tracking */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000000;
+        }
+ /* ==========================================================================
+           RESPONSIVE MOBILE BREAKPOINTS & OVERRIDES
+           ========================================================================== */
+        @media (max-width: 1150px) {
+            .split-media-box { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            body { 
+                position: relative; 
+            }
+            
+            .top-header { 
+                padding: 15px 20px; 
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                width: 100% !important;
+            }
+            
+            /* Make the three lines hamburger button active and styled blue */
+            .mobile-toggle { 
+                display: block !important; 
+                font-size: 22px !important;
+                cursor: pointer !important;
+                color: var(--brand-primary) !important;
+                padding: 5px !important;
+                z-index: 100000;
+            }
+            
+            /* Pull the sidebar completely hidden left by default on mobile devices */
+            .sidebar { 
+                position: fixed !important; 
+                left: -260px !important; 
+                top: 0 !important; 
+                bottom: 0 !important; 
+                height: 100vh !important; 
+                background: var(--sidebar-bg) !important;
+                z-index: 1000001 !important;
+                transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            }
+            
+            .sidebar.open { 
+                left: 0 !important; 
+            }
+            
+            .sidebar-overlay.show { 
+                display: block !important; 
+            }
+            
+            .content-body { padding: 20px !important; }
+            .metrics-grid { grid-template-columns: 1fr !important; }
+            .header-left-cluster { display: flex !important; align-items: center !important; }
+            
+            /* Hide user metadata strings to fit compact viewport rows */
+            .header-user-box .user-details { display: none !important; }
+            .search-wrapper { display: none !important; } /* Hide heavy search inputs on phones */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMobileSidebar()"></div>
+
+    <div class="dashboard-container">
+        
+        <aside class="sidebar" id="sidebarPanel">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Talent Command</span>
+                </div>
+                
+                <ul class="menu-list">
+                    <li class="menu-item active" onclick="switchTab('recruitment-funnel', this)">
+                        <i class="fa-solid fa-filter"></i>
+                        <span>Recruitment Funnel</span>
+                    </li>
+                    <li class="menu-item" onclick="switchTab('active-mandates', this)">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <span>Active Mandates</span>
+                        <span class="badge accent">8</span>
+                    </li>
+                    <li class="menu-item" onclick="switchTab('talent-sourcing', this)">
+                        <i class="fa-solid fa-circle-nodes"></i>
+                        <span>Sourcing Channels</span>
+                    </li>
+                    <li class="menu-item" onclick="switchTab('interviews', this)">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>Interview Panels</span>
+                        <span class="badge">14</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-logout-box">
+                <button class="logout-btn-full" onclick="handleLogout()">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left-cluster">
+                    <div class="mobile-toggle" id="mobile-menu" onclick="toggleMobileSidebar()">
+                        <i class="fa-solid fa-bars"></i>
+                    </div>
+                </div>
+
+                <div class="header-user-box">
+                    <div class="user-avatar" id="avatarLetter">TA</div>
+                    <div class="user-details">
+                        <h4 id="profileName">Talent Director</h4>
+                        <p id="profileEmail">recruitment@enterprise.com</p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-body">
+                
+                <div id="panel-recruitment-funnel" class="view-panel active-panel">
+                    <div class="panel-heading">
+                        <h1>Recruitment Pipeline Insights</h1>
+                        <p>Real-time analytics across your active candidate selection lifecycles and screening velocities.</p>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="card">
+                            <div class="card-info"><p>Total Applications</p><h3>4,248</h3></div>
+                            <div class="card-icon-box" style="background:#e0f2fe;color:#0369a1;"><i class="fa-solid fa-file-signature"></i></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-info"><p>Time to Hire (Avg)</p><h3>22 Days</h3></div>
+                            <div class="card-icon-box" style="background:#ecfdf5;color:#047857;"><i class="fa-solid fa-bolt"></i></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-info"><p>Offer Acceptance</p><h3>88.4%</h3></div>
+                            <div class="card-icon-box" style="background:#fef3c7;color:#b45309;"><i class="fa-solid fa-handshake"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="chart-box-container">
+                        <h3>Application Volume Progression & Screening Velocities</h3>
+                        <div class="canvas-wrapper">
+                            <canvas id="funnelChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-active-mandates" class="view-panel">
+                    <div class="panel-heading">
+                        <h1>Active Corporate Mandates</h1>
+                        <p>Configure pipeline allocations, executive panels, and priority retainers across client business sectors.</p>
+                    </div>
+
+                    <div class="chart-box-container">
+                        <h3>Applicant Submissions vs Target Allocations per Mandate</h3>
+                        <div class="canvas-wrapper">
+                            <canvas id="mandateChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header-bar">
+                            <h3 style="font-size:15px; font-weight:600;">Priority Retained Positions</h3>
+                        </div>
+                        <div class="table-wrapper-responsive">
+                            <table>
+                                <thead>
+                                    <tr><th>Mandate Assignment</th><th>Client Sector</th><th>Sourcing Speed</th><th>Status Matrix</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong>Senior Frontend Architect</strong></td><td>Enterprise Tech Corp</td><td>84% Velocity</td><td><span class="status-pill active">Retained</span></td></tr>
+                                    <tr><td><strong>Principal Data Scientist</strong></td><td>Global Analytics Pro</td><td>92% Velocity</td><td><span class="status-pill urgent">Critical</span></td></tr>
+                                    <tr><td><strong>Director of UI/UX Architecture</strong></td><td>DesignStudio International</td><td>45% Velocity</td><td><span class="status-pill pending">In Screening</span></td></tr>
+                                    <tr><td><strong>Senior Infrastructure Lead</strong></td><td>InfraTech Systems</td><td>71% Velocity</td><td><span class="status-pill active">Retained</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-talent-sourcing" class="view-panel">
+                    <div class="panel-heading">
+                        <h1>Candidate Sourcing Channels</h1>
+                        <p>Structural overview of candidate acquisition channels and platform conversion efficiencies.</p>
+                    </div>
+
+                    <div class="split-media-box">
+                        <div class="chart-box-container">
+                            <h3>Channel Sourcing Share Mix</h3>
+                            <div class="canvas-wrapper">
+                                <canvas id="sourcingChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="media-graphic">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80" class="image-placeholder" alt="Executive Sourcing Session">
+                            <div class="overlay-card-text">
+                                <h4>Direct Sourcing Model Optimization</h4>
+                                <p>Inbound organic metrics saw a 14% improvement over standard aggregate job board syndications this quarter.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-interviews" class="view-panel">
+                    <div class="panel-heading">
+                        <h1>Executive Evaluation Panels</h1>
+                        <p>Structural metrics of validation velocity, loop pass ratios, and technical evaluation metrics.</p>
+                    </div>
+
+                    <div class="split-media-box">
+                        <div class="media-graphic">
+                            <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=600&q=80" class="image-placeholder" alt="Panel Review Board">
+                            <div class="overlay-card-text">
+                                <h4>Calibrating Panel Review Metrics</h4>
+                                <p>System alignment loops are currently processing technical screening feedback files in under 24 hours.</p>
+                            </div>
+                        </div>
+                        <div class="chart-box-container">
+                            <h3>Active Weekly Loop Outcomes</h3>
+                            <div class="canvas-wrapper">
+                                <canvas id="interviewChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedName = localStorage.getItem('currentUser') || "Senior Talent Director";
+        const savedEmail = localStorage.getItem('currentUserEmail') || "executive.hire@talentcommand.com";
+
+        document.getElementById('profileName').innerText = savedName;
+        document.getElementById('profileEmail').innerText = savedEmail;
+        document.getElementById('avatarLetter').innerText = savedName.trim().substring(0,2).toUpperCase();
+
+        initRecruitmentCharts();
+    });
+
+    // Clean sidebar sliding toggle drawer mechanism
+    function toggleMobileSidebar() {
+        const sidebar = document.getElementById('sidebarPanel');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleBtnIcon = document.querySelector('#mobile-menu i');
+        
+        if (sidebar && overlay) {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+            
+            // Swap icons cleanly between standard bars and "X" close icons
+            if (sidebar.classList.contains('open')) {
+                if (toggleBtnIcon) toggleBtnIcon.className = 'fa-solid fa-xmark';
+            } else {
+                if (toggleBtnIcon) toggleBtnIcon.className = 'fa-solid fa-bars';
+            }
+        }
+    }
+
+    function switchTab(panelId, menuElement) {
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active-panel'));
+        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+
+        document.getElementById(`panel-${panelId}`).classList.add('active-panel');
+        menuElement.classList.add('active');
+
+        // Close sidebar drawers upon shifting selections via mobile layout views
+        const sidebar = document.getElementById('sidebarPanel');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleBtnIcon = document.querySelector('#mobile-menu i');
+        
+        if (window.innerWidth <= 768) {
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('show');
+            if (toggleBtnIcon) toggleBtnIcon.className = 'fa-solid fa-bars';
+        }
+    }
+
+    function handleLogout() {
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('currentUserEmail');
+        window.location.href = 'index.html'; 
+    }
+
+    function initRecruitmentCharts() {
+        // Line chart config
+        new Chart(document.getElementById('funnelChart'), {
+            type: 'line',
+            data: {
+                labels: ['Applications', 'Screening', 'Technical Loop', 'Executive Panel', 'Offer Stage', 'Hired'],
+                datasets: [{
+                    label: 'Candidates Processed This Quarter',
+                    data: [4248, 1850, 920, 340, 112, 98],
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.06)',
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#2563eb'
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // Bar chart config
+        new Chart(document.getElementById('mandateChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Frontend Arch', 'Data Scientist', 'UI/UX Director', 'Infra Lead'],
+                datasets: [
+                    {
+                        label: 'Submitted Profiles',
+                        data: [45, 68, 24, 38],
+                        backgroundColor: '#2563eb',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Target Volume Pool',
+                        data: [50, 60, 40, 45],
+                        backgroundColor: '#e5e7eb',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                scales: { x: { stacked: false }, y: { stacked: false } }
+            }
+        });
+
+        // Doughnut Chart config
+        new Chart(document.getElementById('sourcingChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Direct Executive Inbound', 'Internal Sourcing Panels', 'Agency Channels'],
+                datasets: [{
+                    data: [48, 34, 18],
+                    backgroundColor: ['#2563eb', '#8b5cf6', '#cbd5e1'],
+                    borderWidth: 0
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 15 } } }
+            }
+        });
+
+        // Polar area loop chart config
+        new Chart(document.getElementById('interviewChart'), {
+            type: 'polarArea',
+            data: {
+                labels: ['Technical Verification Pass', 'Cultural Alignment Match', 'Case Presentation Failures'],
+                datasets: [{
+                    data: [280, 190, 65],
+                    backgroundColor: ['rgba(16,185,129,0.75)', 'rgba(37,99,235,0.75)', 'rgba(239,68,68,0.75)'],
+                    borderWidth: 0
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 15 } } }
+            }
+        });
+    }
+    </script>
+</body>
+</html>
